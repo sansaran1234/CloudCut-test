@@ -29,7 +29,7 @@ export const ResizableHandle = ({ className, withHandle, ...props }: ResizableHa
     {...props}
   >
     {withHandle ? (
-      <div className="z-10 flex h-5 w-4 items-center justify-center rounded-sm border border-white/10 bg-white/[0.02] backdrop-blur">
+      <div className="z-10 flex h-6 w-3 items-center justify-center rounded-sm border border-white/10 bg-white/[0.02] backdrop-blur">
         <GripVertical className="h-3 w-3 text-white/40" />
       </div>
     ) : null}

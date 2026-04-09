@@ -26,7 +26,7 @@ function App() {
               </ResizablePanel>
             </ResizablePanelGroup>
           </ResizablePanel>
-          <ResizableHandle withHandle />
+          <ResizableHandle withHandle className='h-2' />
           <ResizablePanel defaultSize={28} minSize={18} maxSize={60} className="min-h-0">
             <Timeline />
           </ResizablePanel>

@@ -21,7 +21,7 @@ export const Timeline = () => {
   return (
     <div className="h-full min-h-0 bg-white/[0.03] backdrop-blur-3xl border-t border-white/5 flex flex-col shadow-[0_-10px_40px_rgba(0,0,0,0.5)]">
       {/* Timeline Toolbar */}
-      <div className="h-10 border-b border-white/5 relative flex items-center px-4">
+      <div className="h-12 border-b border-white/5 relative flex items-center px-4">
         <div className="flex items-center gap-4">
           <button className="p-1.5 text-white/40 hover:text-white hover:bg-white/5 rounded-md transition-colors">
             <Scissors className="w-4 h-4" />
