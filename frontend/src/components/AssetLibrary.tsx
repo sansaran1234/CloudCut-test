@@ -1,0 +1,53 @@
+import { FileVideo, Plus, Search, Upload } from 'lucide-react';
+import { useProjectStore } from '../state/projectStore';
+
+export const AssetLibrary = () => {
+  const assets = useProjectStore((state) => state.assets);
+
+  return (
+    <aside className="w-72 bg-white/[0.02] backdrop-blur-xl border-r border-white/5 flex flex-col h-full overflow-hidden">
+      <div className="p-4 space-y-4">
+        <div className="flex items-center justify-between">
+          <h2 className="text-sm font-semibold text-white/80 uppercase tracking-widest">Assets</h2>
+          <button className="p-1.5 hover:bg-white/5 rounded-md text-white/60 hover:text-white transition-colors">
+            <Plus className="w-4 h-4" />
+          </button>
+        </div>
+
+        <div className="relative">
+          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-white/30" />
+          <input 
+            type="text" 
+            placeholder="Search assets..." 
+            className="w-full bg-white/5 border border-white/10 rounded-lg py-2 pl-9 pr-4 text-xs text-white placeholder:text-white/20 focus:outline-none focus:border-brand-primary/50 transition-colors"
+          />
+        </div>
+      </div>
+
+      <div className="flex-1 overflow-y-auto px-4 pb-4 space-y-2">
+        <button className="w-full group flex flex-col items-center justify-center gap-2 p-6 rounded-xl border border-dashed border-white/10 hover:border-brand-primary/50 hover:bg-brand-primary/5 transition-all text-white/40 hover:text-brand-primary">
+          <Upload className="w-6 h-6 group-hover:scale-110 transition-transform" />
+          <span className="text-xs font-medium">Upload Media</span>
+        </button>
+
+        {assets.map((asset) => (
+          <div 
+            key={asset.id}
+            draggable
+            className="group p-2 rounded-lg hover:bg-white/5 border border-transparent hover:border-white/10 transition-all cursor-grab active:cursor-grabbing"
+          >
+            <div className="flex items-center gap-3">
+              <div className="w-16 h-10 bg-white/5 rounded-md flex items-center justify-center overflow-hidden border border-white/5">
+                <FileVideo className="w-5 h-5 text-white/20 group-hover:text-brand-primary transition-colors" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-xs font-medium text-white/80 truncate">{asset.name}</p>
+                <p className="text-[10px] text-white/40">{(asset.duration_ms / 1000).toFixed(1)}s</p>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </aside>
+  );
+};
