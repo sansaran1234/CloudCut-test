@@ -1,19 +1,56 @@
-import React, { useRef } from 'react';
+import React, { useRef, useEffect } from 'react';
 import { useProjectStore } from '../state/projectStore';
 import { Scissors, ZoomIn, ZoomOut } from 'lucide-react';
 import { PlaybackControlsBar } from './PlaybackControlsBar';
 
 export const Timeline = () => {
-  const { currentTimeMs, totalDurationMs, setCurrentTime, isPlaying, setIsPlaying } = useProjectStore();
+  const { currentTimeMs, totalDurationMs, setCurrentTime, isPlaying, setIsPlaying, clips, addClipFromAsset, tick } = useProjectStore();
   const timelineRef = useRef<HTMLDivElement>(null);
+
+  // Playback Loop
+  useEffect(() => {
+    let lastTime = performance.now();
+    let frameId: number;
+
+    const loop = (now: number) => {
+      const dt = now - lastTime;
+      lastTime = now;
+      if (isPlaying) {
+        tick(dt);
+      }
+      frameId = requestAnimationFrame(loop);
+    };
+
+    frameId = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(frameId);
+  }, [isPlaying, tick]);
 
   const handleTimelineClick = (e: React.MouseEvent) => {
     if (!timelineRef.current) return;
     const rect = timelineRef.current.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const percentage = x / rect.width;
+    const x = e.clientX - rect.left + timelineRef.current.scrollLeft;
+    const percentage = x / (timelineRef.current.scrollWidth);
     const newTime = Math.max(0, Math.min(totalDurationMs, percentage * totalDurationMs));
     setCurrentTime(newTime);
+  };
+
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    if (!timelineRef.current) return;
+    
+    try {
+      const data = e.dataTransfer.getData('application/json');
+      const asset = JSON.parse(data);
+      
+      const rect = timelineRef.current.getBoundingClientRect();
+      const x = e.clientX - rect.left + timelineRef.current.scrollLeft;
+      const percentage = x / (timelineRef.current.scrollWidth);
+      const trackPositionMs = percentage * totalDurationMs;
+      
+      addClipFromAsset(asset, trackPositionMs);
+    } catch (err) {
+      console.error("Failed to drop asset", err);
+    }
   };
 
   const playheadPosition = (currentTimeMs / totalDurationMs) * 100;
@@ -67,22 +104,24 @@ export const Timeline = () => {
           </div>
 
           {/* Tracks */}
-          <div className="p-4 relative h-full">
+          <div 
+            className="p-4 relative h-full"
+            onDragOver={(e) => e.preventDefault()}
+            onDrop={handleDrop}
+          >
             <div className="h-20 bg-white/5 rounded-xl border border-white/5 relative group">
-               {/* Example Clip */}
-               <div 
-                className="absolute top-1 bottom-1 bg-brand-primary/20 border border-brand-primary/50 rounded-lg flex items-center px-3 cursor-move hover:bg-brand-primary/30 transition-colors"
-                style={{ left: '10%', width: '25%' }}
-               >
-                 <span className="text-[10px] font-medium text-brand-primary truncate">Intro.mp4</span>
-               </div>
-               
-               <div 
-                className="absolute top-1 bottom-1 bg-brand-secondary/20 border border-brand-secondary/50 rounded-lg flex items-center px-3 cursor-move hover:bg-brand-secondary/30 transition-colors"
-                style={{ left: '40%', width: '40%' }}
-               >
-                 <span className="text-[10px] font-medium text-brand-secondary truncate">Cooking_Vlog.mp4</span>
-               </div>
+               {clips.map((clip) => (
+                 <div 
+                  key={clip.id}
+                  className="absolute top-1 bottom-1 bg-brand-primary/20 border border-brand-primary/50 rounded-lg flex items-center px-3 cursor-move hover:bg-brand-primary/30 transition-colors"
+                  style={{ 
+                    left: `${(clip.track_position_ms / totalDurationMs) * 100}%`, 
+                    width: `${((clip.out_point_ms - clip.in_point_ms) / totalDurationMs) * 100}%` 
+                  }}
+                 >
+                   <span className="text-[10px] font-medium text-brand-primary truncate">{clip.name}</span>
+                 </div>
+               ))}
             </div>
           </div>
 

@@ -1,11 +1,24 @@
+import { useState, useEffect } from 'react';
 import { Header } from './components/Header';
 import { AssetLibrary } from './components/AssetLibrary';
 import { VideoPreview } from './components/VideoPreview';
 import { Timeline } from './components/Timeline';
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from './components/ui/resizable';
 import { InspectorPanel } from './components/InspectorPanel';
+import { AuthPage } from './components/AuthPage';
+import { authService } from './services/auth';
 
 function App() {
+  const [isAuthenticated, setIsAuthenticated] = useState(authService.isAuthenticated());
+
+  useEffect(() => {
+    // Optional: check token validity here
+  }, []);
+
+  if (!isAuthenticated) {
+    return <AuthPage onAuthSuccess={() => setIsAuthenticated(true)} />;
+  }
+
   return (
     <div className="flex flex-col h-screen">
       <Header />

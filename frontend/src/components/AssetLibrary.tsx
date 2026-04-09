@@ -34,6 +34,10 @@ export const AssetLibrary = () => {
           <div 
             key={asset.id}
             draggable
+            onDragStart={(e) => {
+              e.dataTransfer.setData('application/json', JSON.stringify(asset));
+              e.dataTransfer.effectAllowed = 'copy';
+            }}
             className="group p-2 rounded-lg hover:bg-white/5 border border-transparent hover:border-white/10 transition-all cursor-grab active:cursor-grabbing"
           >
             <div className="flex items-center gap-3">
