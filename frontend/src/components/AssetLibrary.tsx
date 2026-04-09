@@ -5,7 +5,7 @@ export const AssetLibrary = () => {
   const assets = useProjectStore((state) => state.assets);
 
   return (
-    <aside className="w-72 bg-white/[0.02] backdrop-blur-xl border-r border-white/5 flex flex-col h-full overflow-hidden">
+    <aside className="w-full min-w-0 bg-white/[0.02] backdrop-blur-xl border-r border-white/5 flex flex-col h-full overflow-hidden">
       <div className="p-4 space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="text-sm font-semibold text-white/80 uppercase tracking-widest">Assets</h2>
