@@ -14,7 +14,7 @@ export const PlaybackControlsBar = ({
   onSkipForward,
 }: PlaybackControlsBarProps) => {
   return (
-    <div className="h-12 border-t border-white/5 flex items-center justify-center gap-6 px-4">
+    <div className="h-12 shrink-0 border-t border-white/5 flex items-center justify-center gap-6 px-4">
       <div className="flex items-center gap-4">
         <button
           onClick={onSkipBack}
@@ -42,4 +42,3 @@ export const PlaybackControlsBar = ({
     </div>
   );
 };
-

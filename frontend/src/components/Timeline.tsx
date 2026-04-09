@@ -18,7 +18,7 @@ export const Timeline = () => {
   const playheadPosition = (currentTimeMs / totalDurationMs) * 100;
 
   return (
-    <div className="h-64 bg-white/[0.03] backdrop-blur-3xl border-t border-white/5 flex flex-col z-40 shadow-[0_-10px_40px_rgba(0,0,0,0.5)]">
+    <div className="h-64 bg-white/[0.03] backdrop-blur-3xl border-t border-white/5 flex flex-col shadow-[0_-10px_40px_rgba(0,0,0,0.5)]">
       {/* Timeline Toolbar */}
       <div className="h-10 border-b border-white/5 flex items-center justify-between px-4">
         <div className="flex items-center gap-4">
@@ -47,7 +47,7 @@ export const Timeline = () => {
           onClick={handleTimelineClick}
         >
           {/* Rulers */}
-          <div className="h-6 border-b border-white/5 flex">
+          <div className="h-6 border-b border-white/5 flex cursor-pointer">
             {Array.from({ length: Math.ceil(totalDurationMs / 1000) }).map((_, i) => (
               <div key={i} className="flex-none border-l border-white/10 h-full w-[40px] flex items-end px-1 pb-1">
                 <span className="text-[9px] text-white/20 font-mono">{i}s</span>
