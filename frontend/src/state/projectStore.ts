@@ -6,11 +6,13 @@ interface Asset {
   file_path: string;
   duration_ms: number;
   thumbnail?: string;
+  status: 'processing' | 'ready' | 'error';
 }
 
 interface Clip {
   id: string;
   asset_id: string;
+  project_id: string;
   track_position_ms: number;
   in_point_ms: number;
   out_point_ms: number;
@@ -18,6 +20,8 @@ interface Clip {
 }
 
 interface ProjectState {
+  projectId: string | null;
+  projectName: string;
   assets: Asset[];
   clips: Clip[];
   currentTimeMs: number;
@@ -25,33 +29,58 @@ interface ProjectState {
   isPlaying: boolean;
   
   // Actions
-  setAssets: (assets: Asset[]) => void;
-  addClip: (clip: Clip) => void;
+  loadProject: (projectId: string) => Promise<void>;
+  addAsset: (asset: Asset) => void;
+  addClipFromAsset: (asset: Asset, trackPositionMs: number) => void;
+  removeClip: (clipId: string) => void;
   moveClip: (clipId: string, newPositionMs: number) => void;
   setCurrentTime: (timeMs: number) => void;
   setIsPlaying: (isPlaying: boolean) => void;
   tick: (dt: number) => void;
-  addClipFromAsset: (asset: Asset, trackPositionMs: number) => void;
 }
 
 export const useProjectStore = create<ProjectState>((set) => ({
-  assets: [
-    { id: '1', name: 'Intro.mp4', file_path: '', duration_ms: 10000 },
-    { id: '2', name: 'Cooking_Vlog.mp4', file_path: '', duration_ms: 30000 },
-    { id: '3', name: 'Outro.mp4', file_path: '', duration_ms: 5000 },
-  ],
+  projectId: null,
+  projectName: 'Untitled Project',
+  assets: [],
   clips: [],
   currentTimeMs: 0,
   totalDurationMs: 60000, // 1 minute default
   isPlaying: false,
 
-  setAssets: (assets) => set({ assets }),
-  addClip: (clip) => set((state) => ({ clips: [...state.clips, clip] })),
+  loadProject: async (projectId) => {
+    // We'll import projectService here or rely on external call
+    // For now, setting the ID
+    set({ projectId });
+  },
+
+  addAsset: (asset) => set((state) => ({ assets: [...state.assets, asset] })),
+
+  addClipFromAsset: (asset, trackPositionMs) => set((state) => {
+    const newClip: Clip = {
+      id: Math.random().toString(36).substr(2, 9),
+      asset_id: asset.id,
+      project_id: state.projectId || '',
+      track_position_ms: trackPositionMs,
+      in_point_ms: 0,
+      out_point_ms: asset.duration_ms,
+      name: asset.name,
+    };
+    return { clips: [...state.clips, newClip] };
+  }),
+
+  removeClip: (clipId) => set((state) => ({
+    clips: state.clips.filter((c) => c.id !== clipId)
+  })),
+
   moveClip: (clipId, newPositionMs) => set((state) => ({
     clips: state.clips.map((c) => c.id === clipId ? { ...c, track_position_ms: newPositionMs } : c)
   })),
+
   setCurrentTime: (timeMs) => set({ currentTimeMs: Math.max(0, Math.min(600000, timeMs)) }), // max 10 mins for now
+
   setIsPlaying: (isPlaying) => set({ isPlaying }),
+
   tick: (dt) => set((state) => {
     if (!state.isPlaying) return state;
     const newTime = state.currentTimeMs + dt;
@@ -59,16 +88,5 @@ export const useProjectStore = create<ProjectState>((set) => ({
       return { currentTimeMs: state.totalDurationMs, isPlaying: false };
     }
     return { currentTimeMs: newTime };
-  }),
-  addClipFromAsset: (asset, trackPositionMs) => set((state) => {
-    const newClip: Clip = {
-      id: Math.random().toString(36).substr(2, 9),
-      asset_id: asset.id,
-      track_position_ms: trackPositionMs,
-      in_point_ms: 0,
-      out_point_ms: asset.duration_ms,
-      name: asset.name,
-    };
-    return { clips: [...state.clips, newClip] };
   }),
 }));

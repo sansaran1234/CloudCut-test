@@ -1,26 +1,57 @@
-import { Clapperboard, Download, Save } from 'lucide-react';
+import { Clapperboard, Download, Save, Cloud } from 'lucide-react';
+import { useProjectStore } from '../state/projectStore';
+import { projectService } from '../services/projects';
+import { useState } from 'react';
 
 export const Header = () => {
+  const { projectName, projectId, clips } = useProjectStore();
+  const [syncing, setSyncing] = useState(false);
+
+  const handleSync = async () => {
+    if (!projectId) return;
+    setSyncing(true);
+    try {
+      await projectService.syncClips(projectId, clips);
+    } catch (err) {
+      console.error("Sync failed", err);
+    } finally {
+      setSyncing(false);
+    }
+  };
+
   return (
     <header className="h-14 bg-white/[0.03] backdrop-blur-xl flex items-center justify-between px-6 border-b border-white/5 z-50">
-      <div className="flex items-center gap-2">
-        <div className="bg-brand-primary p-1.5 rounded-lg shadow-lg shadow-brand-primary/20">
-          <Clapperboard className="w-5 h-5 text-white" />
+      <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2 p-1.5 bg-brand-primary/10 rounded-xl border border-brand-primary/20">
+          <Clapperboard className="w-5 h-5 text-brand-primary" />
         </div>
-        <span className="font-bold text-lg tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-white to-white/60">
-          CloudCut
-        </span>
-        <span className="ml-4 text-xs font-medium text-white/40 border border-white/10 px-2 py-0.5 rounded-full uppercase tracking-widest">
-          Untitled Project
-        </span>
+        <div className="flex flex-col">
+          <h1 className="text-sm font-bold text-white tracking-wide">{projectName}</h1>
+          <div className="flex items-center gap-1.5">
+            <div className={`w-1.5 h-1.5 rounded-full ${projectId ? 'bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.5)]' : 'bg-white/20'}`} />
+            <span className="text-[10px] font-medium text-white/40 uppercase tracking-widest">
+              {projectId ? 'Synced' : 'Local Mode'}
+            </span>
+          </div>
+        </div>
       </div>
 
       <div className="flex items-center gap-3">
-        <button className="flex items-center gap-2 text-sm font-medium text-white/60 hover:text-white transition-colors px-3 py-1.5 rounded-md hover:bg-white/5">
-          <Save className="w-4 h-4" />
-          Save
+        <button 
+          onClick={handleSync}
+          disabled={!projectId || syncing}
+          className="flex items-center gap-2 px-3 py-1.5 bg-white/5 hover:bg-white/10 rounded-lg border border-white/5 transition-all group disabled:opacity-50"
+        >
+          {syncing ? (
+            <Cloud className="w-4 h-4 text-brand-primary animate-pulse" />
+          ) : (
+            <Save className="w-4 h-4 text-white/40 group-hover:text-white transition-colors" />
+          )}
+          <span className="text-xs font-semibold text-white/60 group-hover:text-white">
+            {syncing ? 'Syncing...' : 'Save Draft'}
+          </span>
         </button>
-        <button className="flex items-center gap-2 bg-brand-primary hover:bg-brand-primary/90 text-white text-sm font-medium px-4 py-1.5 rounded-md shadow-lg shadow-brand-primary/20 transition-all active:scale-95">
+        <button className="flex items-center gap-2 px-4 py-2 bg-brand-primary hover:bg-brand-primary/90 text-white rounded-xl shadow-lg shadow-brand-primary/20 transition-all font-bold text-sm active:scale-[0.98]">
           <Download className="w-4 h-4" />
           Export
         </button>
