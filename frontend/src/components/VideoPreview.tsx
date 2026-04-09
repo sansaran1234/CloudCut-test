@@ -5,9 +5,9 @@ export const VideoPreview = () => {
   const { isPlaying, setIsPlaying, currentTimeMs } = useProjectStore();
 
   return (
-    <main className="flex-1 min-h-0 flex flex-col bg-bg-deep relative">
-      <div className="flex-1 min-h-0 flex items-center justify-center p-8">
-        <div className="aspect-video w-full max-w-4xl max-h-full bg-white/[0.03] backdrop-blur-xl border border-white/5 rounded-2xl shadow-3xl overflow-hidden relative group">
+    <main className="flex-1 min-h-0 h-full flex flex-col bg-bg-deep relative">
+      <div className="flex-1 min-h-0 p-4">
+        <div className="w-full h-full min-h-0 bg-white/[0.03] backdrop-blur-xl border border-white/5 rounded-2xl shadow-3xl overflow-hidden relative group">
           {/* Placeholder for Video Player */}
           <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
             <div className="text-center space-y-2 opacity-50 group-hover:opacity-100 transition-opacity">
