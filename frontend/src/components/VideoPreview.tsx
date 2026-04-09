@@ -1,6 +1,5 @@
 import { Maximize2, Pause, Play, SkipBack, SkipForward, Volume2 } from 'lucide-react';
 import { useProjectStore } from '../state/projectStore';
-import { PlaybackControlsBar } from './PlaybackControlsBar';
 
 export const VideoPreview = () => {
   const { isPlaying, setIsPlaying, currentTimeMs } = useProjectStore();
@@ -42,12 +41,6 @@ export const VideoPreview = () => {
           </div>
         </div>
       </div>
-
-      {/* Playback Controls Bar */}
-      <PlaybackControlsBar
-        isPlaying={isPlaying}
-        onTogglePlay={() => setIsPlaying(!isPlaying)}
-      />
     </main>
   );
 };

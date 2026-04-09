@@ -1,9 +1,10 @@
 import React, { useRef } from 'react';
 import { useProjectStore } from '../state/projectStore';
 import { Scissors, ZoomIn, ZoomOut } from 'lucide-react';
+import { PlaybackControlsBar } from './PlaybackControlsBar';
 
 export const Timeline = () => {
-  const { currentTimeMs, totalDurationMs, setCurrentTime } = useProjectStore();
+  const { currentTimeMs, totalDurationMs, setCurrentTime, isPlaying, setIsPlaying } = useProjectStore();
   const timelineRef = useRef<HTMLDivElement>(null);
 
   const handleTimelineClick = (e: React.MouseEvent) => {
@@ -20,7 +21,7 @@ export const Timeline = () => {
   return (
     <div className="h-64 bg-white/[0.03] backdrop-blur-3xl border-t border-white/5 flex flex-col shadow-[0_-10px_40px_rgba(0,0,0,0.5)]">
       {/* Timeline Toolbar */}
-      <div className="h-10 border-b border-white/5 flex items-center justify-between px-4">
+      <div className="h-10 border-b border-white/5 relative flex items-center px-4">
         <div className="flex items-center gap-4">
           <button className="p-1.5 text-white/40 hover:text-white hover:bg-white/5 rounded-md transition-colors">
             <Scissors className="w-4 h-4" />
@@ -32,8 +33,18 @@ export const Timeline = () => {
             <ZoomIn className="w-4 h-4 text-white/40" />
           </div>
         </div>
+
+        <div className="absolute left-1/2 -translate-x-1/2">
+          <PlaybackControlsBar
+            variant="toolbar"
+            isPlaying={isPlaying}
+            onTogglePlay={() => setIsPlaying(!isPlaying)}
+            onSkipBack={() => setCurrentTime(Math.max(0, currentTimeMs - 1000))}
+            onSkipForward={() => setCurrentTime(Math.min(totalDurationMs, currentTimeMs + 1000))}
+          />
+        </div>
         
-        <div className="text-[10px] font-mono text-white/40 uppercase tracking-widest">
+        <div className="ml-auto text-[10px] font-mono text-white/40 uppercase tracking-widest">
           Timeline / 1 Track
         </div>
       </div>
@@ -77,7 +88,7 @@ export const Timeline = () => {
 
           {/* Playhead */}
           <div 
-            className="absolute top-0 bottom-0 w-[2px] bg-red-500 shadow-[0_0_10px_rgba(239,68,68,0.5)] z-50 pointer-events-none"
+            className="absolute top-1 bottom-0 w-[2px] bg-red-500 shadow-[0_0_10px_rgba(239,68,68,0.5)] z-50 pointer-events-none"
             style={{ left: `${playheadPosition}%` }}
           >
             <div className="absolute -top-1 -left-[5px] w-3 h-3 bg-red-500 rotate-45 rounded-sm" />
