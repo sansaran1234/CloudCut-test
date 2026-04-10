@@ -25,6 +25,7 @@ export const AssetLibrary = () => {
       const newAsset = {
         id: assetId,
         name: file.name,
+        file_path: '',
         duration_ms: 0,
         status: 'processing' as const
       };
