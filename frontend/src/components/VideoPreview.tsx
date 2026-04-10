@@ -2,7 +2,9 @@ import { Maximize2, Pause, Play, SkipBack, SkipForward, Volume2 } from 'lucide-r
 import { useProjectStore } from '../state/projectStore';
 
 export const VideoPreview = () => {
-  const { isPlaying, setIsPlaying, currentTimeMs } = useProjectStore();
+  const isPlaying = useProjectStore((state) => state.isPlaying);
+  const setIsPlaying = useProjectStore((state) => state.setIsPlaying);
+  const currentTimeMs = useProjectStore((state) => state.currentTimeMs);
 
   return (
     <main className="flex-1 min-h-0 h-full flex flex-col bg-bg-deep relative">

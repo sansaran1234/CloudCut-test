@@ -5,14 +5,8 @@ import { assetService } from '../services/assets';
 
 export const AssetLibrary = () => {
   const assets = useProjectStore((state) => state.assets);
-  const addAsset = useProjectStore((state) => (asset: any) => 
-    useProjectStore.setState((state) => ({ assets: [...state.assets, asset] }))
-  );
-  const updateAsset = useProjectStore((state) => (id: string, updates: any) =>
-    useProjectStore.setState((state) => ({
-      assets: state.assets.map((a) => (a.id === id ? { ...a, ...updates } : a)),
-    }))
-  );
+  const addAsset = useProjectStore((state) => state.addAsset);
+  const updateAsset = useProjectStore((state) => state.updateAsset);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);

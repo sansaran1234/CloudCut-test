@@ -31,6 +31,7 @@ interface ProjectState {
   // Actions
   loadProject: (projectId: string) => Promise<void>;
   addAsset: (asset: Asset) => void;
+  updateAsset: (id: string, updates: Partial<Asset>) => void;
   addClipFromAsset: (asset: Asset, trackPositionMs: number) => void;
   removeClip: (clipId: string) => void;
   moveClip: (clipId: string, newPositionMs: number) => void;
@@ -55,6 +56,10 @@ export const useProjectStore = create<ProjectState>((set) => ({
   },
 
   addAsset: (asset) => set((state) => ({ assets: [...state.assets, asset] })),
+
+  updateAsset: (id, updates) => set((state) => ({
+    assets: state.assets.map((a) => (a.id === id ? { ...a, ...updates } : a)),
+  })),
 
   addClipFromAsset: (asset, trackPositionMs) => set((state) => {
     const newClip: Clip = {

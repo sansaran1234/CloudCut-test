@@ -15,8 +15,13 @@ export const authService = {
     });
 
     if (!response.ok) {
-      const error = await response.text();
-      throw new Error(error || 'Login failed');
+      const errorText = await response.text();
+      try {
+        const errorData = JSON.parse(errorText);
+        throw new Error(errorData.error || 'Login failed');
+      } catch (e) {
+        throw new Error(errorText || 'Login failed');
+      }
     }
 
     const data = await response.json();
@@ -33,8 +38,13 @@ export const authService = {
     });
 
     if (!response.ok) {
-      const error = await response.text();
-      throw new Error(error || 'Signup failed');
+      const errorText = await response.text();
+      try {
+        const errorData = JSON.parse(errorText);
+        throw new Error(errorData.error || 'Signup failed');
+      } catch (e) {
+        throw new Error(errorText || 'Signup failed');
+      }
     }
 
     return response.json();

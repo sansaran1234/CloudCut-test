@@ -10,6 +10,7 @@ serde_json = "1.0"
 sqlx = { version = "0.7", features = ["runtime-tokio-rustls", "postgres", "uuid", "chrono"] }
 redis = { version = "0.27", features = ["tokio-comp"] }
 uuid = { version = "1.0", features = ["v4", "serde"] }
+time = "=0.3.36"
 shared = { path = "../shared" }
 tracing = "0.1"
 tracing-subscriber = "0.3"

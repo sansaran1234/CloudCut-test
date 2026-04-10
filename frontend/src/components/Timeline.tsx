@@ -4,7 +4,14 @@ import { Scissors, ZoomIn, ZoomOut } from 'lucide-react';
 import { PlaybackControlsBar } from './PlaybackControlsBar';
 
 export const Timeline = () => {
-  const { currentTimeMs, totalDurationMs, setCurrentTime, isPlaying, setIsPlaying, clips, addClipFromAsset, tick } = useProjectStore();
+  const currentTimeMs = useProjectStore((state) => state.currentTimeMs);
+  const totalDurationMs = useProjectStore((state) => state.totalDurationMs);
+  const setCurrentTime = useProjectStore((state) => state.setCurrentTime);
+  const isPlaying = useProjectStore((state) => state.isPlaying);
+  const setIsPlaying = useProjectStore((state) => state.setIsPlaying);
+  const clips = useProjectStore((state) => state.clips);
+  const addClipFromAsset = useProjectStore((state) => state.addClipFromAsset);
+  const tick = useProjectStore((state) => state.tick);
   const timelineRef = useRef<HTMLDivElement>(null);
 
   // Playback Loop
