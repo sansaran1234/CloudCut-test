@@ -39,7 +39,6 @@ pub struct Clip {
     pub name: String,
 }
 
-// Request/Response DTOs
 #[derive(Debug, Deserialize)]
 pub struct RegisterRequest {
     pub email: String,
@@ -57,4 +56,24 @@ pub struct AuthResponse {
     pub token: String,
     pub user_id: Uuid,
     pub email: String,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct Claims {
+    pub sub: String,
+    pub user_id: Uuid,
+    pub email: String,
+    pub exp: i64,
+}
+
+impl Claims {
+    pub fn new(user_id: Uuid, email: String) -> Self {
+        let exp = Utc::now().timestamp() + (24 * 60 * 60);
+        Self {
+            sub: user_id.to_string(),
+            user_id,
+            email,
+            exp,
+        }
+    }
 }

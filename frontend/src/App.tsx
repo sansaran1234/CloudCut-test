@@ -1,4 +1,5 @@
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { useEffect } from 'react';
 import { Header } from './components/Header';
 import { AssetLibrary } from './components/AssetLibrary';
 import { VideoPreview } from './components/VideoPreview';
@@ -8,11 +9,11 @@ import { InspectorPanel } from './components/InspectorPanel';
 import { LoginPage } from './components/LoginPage';
 import { SignupPage } from './components/SignupPage';
 import { useAuthStore } from './state/authStore';
+import { useProjectStore } from './state/projectStore';
+import { projectService } from './services/projects';
 
-// Protected Route Component
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
-  
   if (!isAuthenticated) {
     return <Navigate to="/login" replace />;
   }
@@ -21,13 +22,36 @@ const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
 
 function App() {
   const logout = useAuthStore((state) => state.logout);
+  const userId = useAuthStore((state) => state.userId);
+  const loadProject = useProjectStore((state) => state.loadProject);
+
+  useEffect(() => {
+    const initProject = async () => {
+      console.log('initProject called, userId:', userId);
+      if (!userId) return;
+      try {
+        const projects = await projectService.list();
+        console.log('projects:', projects);
+        if (projects.length > 0) {
+          const fullProject = await projectService.getFull(projects[0].id);
+          console.log('fullProject:', fullProject);
+          loadProject(fullProject.project.id, fullProject.project.name, fullProject.assets, fullProject.clips);
+        } else {
+          console.log('No projects found');
+        }
+      } catch (e) {
+        console.error('Could not load project:', e);
+      }
+    };
+    initProject();
+  }, [userId, loadProject]);
 
   return (
     <Router>
       <Routes>
         <Route path="/login" element={<LoginPage />} />
         <Route path="/signup" element={<SignupPage />} />
-        
+
         <Route path="/" element={
           <ProtectedRoute>
             <div className="flex flex-col h-screen">
@@ -59,7 +83,6 @@ function App() {
           </ProtectedRoute>
         } />
 
-        {/* Fallback */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Router>

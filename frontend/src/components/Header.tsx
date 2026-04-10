@@ -1,4 +1,4 @@
-import { Clapperboard, Download, Save, Cloud, LogOut } from 'lucide-react';
+import { Clapperboard, Download, Save, Cloud, LogOut, Loader2 } from 'lucide-react';
 import { useProjectStore } from '../state/projectStore';
 import { projectService } from '../services/projects';
 import { useState } from 'react';
@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 export const Header = ({ onLogout }: { onLogout: () => void }) => {
   const { projectName, projectId, clips } = useProjectStore();
   const [syncing, setSyncing] = useState(false);
+  const [exporting, setExporting] = useState(false);
 
   const handleSync = async () => {
     if (!projectId) return;
@@ -17,6 +18,20 @@ export const Header = ({ onLogout }: { onLogout: () => void }) => {
       console.error("Sync failed", err);
     } finally {
       setSyncing(false);
+    }
+  };
+
+  const handleExport = async () => {
+    if (!projectId) return;
+    setExporting(true);
+    try {
+      const result = await projectService.export(projectId);
+      console.log("Export started:", result);
+      alert(`Export started! Job ID: ${result.job_id}`);
+    } catch (err) {
+      console.error("Export failed", err);
+    } finally {
+      setExporting(false);
     }
   };
 
@@ -53,9 +68,17 @@ export const Header = ({ onLogout }: { onLogout: () => void }) => {
           </span>
         </Button>
         <div className="h-4 w-[1px] bg-white/10 mx-1" />
-        <Button className="flex items-center gap-2 px-4 py-2 bg-brand-primary hover:bg-brand-primary/90 text-white rounded-xl shadow-lg shadow-brand-primary/20 transition-all font-bold text-sm active:scale-[0.98]">
-          <Download className="w-4 h-4" />
-          Export
+        <Button
+          onClick={handleExport}
+          disabled={!projectId || exporting}
+          className="flex items-center gap-2 px-4 py-2 bg-brand-primary hover:bg-brand-primary/90 text-white rounded-xl shadow-lg shadow-brand-primary/20 transition-all font-bold text-sm active:scale-[0.98] disabled:opacity-50"
+        >
+          {exporting ? (
+            <Loader2 className="w-4 h-4 animate-spin" />
+          ) : (
+            <Download className="w-4 h-4" />
+          )}
+          {exporting ? 'Exporting...' : 'Export'}
         </Button>
         <div className="h-4 w-[1px] bg-white/10 mx-1" />
         <Button

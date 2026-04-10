@@ -13,6 +13,11 @@ export interface FullProject {
   clips: any[];
 }
 
+export interface ExportJob {
+  job_id: string;
+  status: string;
+}
+
 export const projectService = {
   async list(): Promise<Project[]> {
     const response = await fetch(`${API_URL}/projects`, {
@@ -43,12 +48,25 @@ export const projectService = {
   async syncClips(id: string, clips: any[]): Promise<void> {
     const response = await fetch(`${API_URL}/projects/${id}/clips`, {
       method: 'PUT',
-      headers: { 
+      headers: {
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${localStorage.getItem('auth_token')}`
       },
       body: JSON.stringify({ clips }),
     });
     if (!response.ok) throw new Error('Failed to sync clips');
+  },
+
+  async export(projectId: string, outputFormat: string = 'mp4'): Promise<ExportJob> {
+    const response = await fetch(`${API_URL}/export`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${localStorage.getItem('auth_token')}`
+      },
+      body: JSON.stringify({ project_id: projectId, output_format: outputFormat }),
+    });
+    if (!response.ok) throw new Error('Failed to start export');
+    return response.json();
   }
 };

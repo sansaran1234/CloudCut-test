@@ -4,9 +4,9 @@ version = "0.1.0"
 edition = "2021"
 
 [dependencies]
-axum = "0.7"
-axum-extra = { version = "0.9", features = ["query"] }
-axum_typed_multipart = "0.11"
+axum = { version = "0.7", features = ["multipart"] }
+axum-extra = { version = "0.9", features = ["query", "form"] }
+axum_typed_multipart = { version = "0.11", default-features = false, features = [] }
 tokio = { version = "1.0", features = ["full"] }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"

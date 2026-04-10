@@ -15,6 +15,9 @@ export const assetService = {
 
     const response = await fetch(`${API_URL}/projects/${projectId}/assets/upload`, {
       method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${localStorage.getItem('auth_token')}`
+      },
       body: formData,
     });
 

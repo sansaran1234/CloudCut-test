@@ -61,5 +61,9 @@ export const authService = {
 
   getUserEmail(): string | null {
     return localStorage.getItem('user_email');
+  },
+
+  getUserId(): string | null {
+    return localStorage.getItem('user_id');
   }
 };

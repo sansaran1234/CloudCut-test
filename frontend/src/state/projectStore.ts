@@ -29,7 +29,7 @@ interface ProjectState {
   isPlaying: boolean;
   
   // Actions
-  loadProject: (projectId: string) => Promise<void>;
+  loadProject: (projectId: string, projectName?: string, assets?: any[], clips?: any[]) => Promise<void>;
   addAsset: (asset: Asset) => void;
   updateAsset: (id: string, updates: Partial<Asset>) => void;
   addClipFromAsset: (asset: Asset, trackPositionMs: number) => void;
@@ -49,10 +49,13 @@ export const useProjectStore = create<ProjectState>((set) => ({
   totalDurationMs: 60000, // 1 minute default
   isPlaying: false,
 
-  loadProject: async (projectId) => {
-    // We'll import projectService here or rely on external call
-    // For now, setting the ID
-    set({ projectId });
+  loadProject: async (projectId: string, projectName?: string, assets?: any[], clips?: any[]) => {
+    set({
+      projectId,
+      projectName: projectName || 'Untitled Project',
+      assets: assets || [],
+      clips: clips || [],
+    });
   },
 
   addAsset: (asset) => set((state) => ({ assets: [...state.assets, asset] })),

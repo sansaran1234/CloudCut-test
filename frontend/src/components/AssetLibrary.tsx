@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 
 export const AssetLibrary = () => {
   const assets = useProjectStore((state) => state.assets);
+  const projectId = useProjectStore((state) => state.projectId);
   const addAsset = useProjectStore((state) => state.addAsset);
   const updateAsset = useProjectStore((state) => state.updateAsset);
 
@@ -15,11 +16,13 @@ export const AssetLibrary = () => {
   const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    if (!projectId) {
+      console.error("No project selected");
+      return;
+    }
 
     setUploading(true);
     try {
-      // Mock projectId for now
-      const projectId = '00000000-0000-0000-0000-000000000000';
       const assetId = await assetService.upload(projectId, file);
       
       const newAsset = {
