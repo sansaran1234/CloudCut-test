@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Clapperboard, Mail, Lock, ArrowRight, Loader2 } from 'lucide-react';
 import { authService } from '../services/auth';
 import { Button } from '@/components/ui/button';
+import { InputField } from './InputField';
 
 interface AuthPageProps {
   onAuthSuccess: () => void;
@@ -64,35 +65,25 @@ export const AuthPage = ({ onAuthSuccess }: AuthPageProps) => {
               </div>
             )}
 
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-white/40 uppercase tracking-wider ml-1">Email Address</label>
-              <div className="relative group">
-                <Mail className="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-white/20 group-focus-within:text-brand-primary transition-colors" />
-                <input
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="name@example.com"
-                  className="w-full bg-white/5 border border-white/10 rounded-2xl py-3.5 pl-12 pr-4 text-white placeholder:text-white/20 focus:outline-none focus:border-brand-primary/50 focus:ring-4 focus:ring-brand-primary/10 transition-all"
-                />
-              </div>
-            </div>
+            <InputField
+              label="Email Address"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="name@example.com"
+              icon={Mail}
+              size="small"
+            />
 
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-white/40 uppercase tracking-wider ml-1">Password</label>
-              <div className="relative group">
-                <Lock className="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-white/20 group-focus-within:text-brand-primary transition-colors" />
-                <input
-                  type="password"
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
-                  className="w-full bg-white/5 border border-white/10 rounded-2xl py-3.5 pl-12 pr-4 text-white placeholder:text-white/20 focus:outline-none focus:border-brand-primary/50 focus:ring-4 focus:ring-brand-primary/10 transition-all"
-                />
-              </div>
-            </div>
+            <InputField
+              label="Password"
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="••••••••"
+              icon={Lock}
+              size="small"
+            />
 
             <Button
               type="submit"
