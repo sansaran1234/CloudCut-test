@@ -1,9 +1,9 @@
-import { Clapperboard, Download, Save, Cloud } from 'lucide-react';
+import { Clapperboard, Download, Save, Cloud, LogOut } from 'lucide-react';
 import { useProjectStore } from '../state/projectStore';
 import { projectService } from '../services/projects';
 import { useState } from 'react';
 
-export const Header = () => {
+export const Header = ({ onLogout }: { onLogout: () => void }) => {
   const { projectName, projectId, clips } = useProjectStore();
   const [syncing, setSyncing] = useState(false);
 
@@ -51,9 +51,18 @@ export const Header = () => {
             {syncing ? 'Syncing...' : 'Save Draft'}
           </span>
         </button>
+        <div className="h-4 w-[1px] bg-white/10 mx-1" />
         <button className="flex items-center gap-2 px-4 py-2 bg-brand-primary hover:bg-brand-primary/90 text-white rounded-xl shadow-lg shadow-brand-primary/20 transition-all font-bold text-sm active:scale-[0.98]">
           <Download className="w-4 h-4" />
           Export
+        </button>
+        <div className="h-4 w-[1px] bg-white/10 mx-1" />
+        <button 
+          onClick={onLogout}
+          className="p-2 text-white/40 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-all group"
+          title="Logout"
+        >
+          <LogOut className="w-5 h-5 group-hover:scale-110 transition-transform" />
         </button>
       </div>
     </header>
