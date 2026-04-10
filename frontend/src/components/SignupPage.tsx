@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { Clapperboard, Mail, Lock, ArrowRight, Loader2, Sparkles } from 'lucide-react';
 import { authService } from '../services/auth';
+import { Button } from '@/components/ui/button';
 
 export const SignupPage = () => {
   const [email, setEmail] = useState('');
@@ -92,7 +93,7 @@ export const SignupPage = () => {
               </div>
             </div>
 
-            <button
+            <Button
               type="submit"
               disabled={loading || success}
               className="w-full bg-brand-secondary hover:bg-brand-secondary/90 text-white font-black py-4.5 rounded-2xl shadow-2xl shadow-brand-secondary/20 transition-all flex items-center justify-center gap-2 group active:scale-[0.98] disabled:opacity-50"
@@ -105,7 +106,7 @@ export const SignupPage = () => {
                   <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
                 </>
               )}
-            </button>
+            </Button>
           </form>
 
           <div className="mt-8 pt-6 border-t border-white/5 text-center">

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Clapperboard, Mail, Lock, ArrowRight, Loader2 } from 'lucide-react';
 import { authService } from '../services/auth';
+import { Button } from '@/components/ui/button';
 
 interface AuthPageProps {
   onAuthSuccess: () => void;
@@ -93,7 +94,7 @@ export const AuthPage = ({ onAuthSuccess }: AuthPageProps) => {
               </div>
             </div>
 
-            <button
+            <Button
               type="submit"
               disabled={loading}
               className="w-full bg-brand-primary hover:bg-brand-primary/90 text-white font-bold py-4 rounded-2xl shadow-xl shadow-brand-primary/20 transition-all flex items-center justify-center gap-2 group active:scale-[0.98] disabled:opacity-50"
@@ -106,16 +107,16 @@ export const AuthPage = ({ onAuthSuccess }: AuthPageProps) => {
                   <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
                 </>
               )}
-            </button>
+            </Button>
           </form>
 
           <div className="mt-8 pt-6 border-t border-white/5 text-center">
-            <button
+            <Button
               onClick={() => setIsLogin(!isLogin)}
               className="text-white/40 hover:text-white text-sm font-medium transition-colors"
             >
               {isLogin ? "Don't have an account? Create one" : "Already have an account? Sign in"}
-            </button>
+            </Button>
           </div>
         </div>
       </div>

@@ -2,6 +2,7 @@ import React, { useRef, useState } from 'react';
 import { FileVideo, Plus, Search, Upload, Loader2 } from 'lucide-react';
 import { useProjectStore } from '../state/projectStore';
 import { assetService } from '../services/assets';
+import { Button } from '@/components/ui/button';
 
 export const AssetLibrary = () => {
   const assets = useProjectStore((state) => state.assets);
@@ -56,9 +57,9 @@ export const AssetLibrary = () => {
       <div className="p-4 space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="text-sm font-semibold text-white/80 uppercase tracking-widest">Assets</h2>
-          <button className="p-1.5 hover:bg-white/5 rounded-md text-white/60 hover:text-white transition-colors">
+          <Button className="p-1.5 hover:bg-white/5 rounded-md text-white/60 hover:text-white transition-colors">
             <Plus className="w-4 h-4" />
-          </button>
+          </Button>
         </div>
 
         <div className="relative">
@@ -79,7 +80,7 @@ export const AssetLibrary = () => {
           accept="video/mp4" 
           onChange={handleUpload}
         />
-        <button 
+        <Button
           onClick={() => fileInputRef.current?.click()}
           disabled={uploading}
           className="w-full group flex flex-col items-center justify-center gap-2 p-6 rounded-xl border border-dashed border-white/10 hover:border-brand-primary/50 hover:bg-brand-primary/5 transition-all text-white/40 hover:text-brand-primary disabled:opacity-50"
@@ -90,7 +91,7 @@ export const AssetLibrary = () => {
             <Upload className="w-6 h-6 group-hover:scale-110 transition-transform" />
           )}
           <span className="text-xs font-medium">{uploading ? 'Uploading...' : 'Upload Media'}</span>
-        </button>
+        </Button>
 
         {assets.map((asset) => (
           <div 

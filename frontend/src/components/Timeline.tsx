@@ -2,6 +2,7 @@ import React, { useRef, useEffect } from 'react';
 import { useProjectStore } from '../state/projectStore';
 import { Scissors, ZoomIn, ZoomOut } from 'lucide-react';
 import { PlaybackControlsBar } from './PlaybackControlsBar';
+import { Button } from '@/components/ui/button';
 
 export const Timeline = () => {
   const currentTimeMs = useProjectStore((state) => state.currentTimeMs);
@@ -67,9 +68,9 @@ export const Timeline = () => {
       {/* Timeline Toolbar */}
       <div className="h-12 border-b border-white/5 relative flex items-center px-4">
         <div className="flex items-center gap-4">
-          <button className="p-1.5 text-white/40 hover:text-white hover:bg-white/5 rounded-md transition-colors">
+          <Button className="p-1.5 text-white/40 hover:text-white hover:bg-white/5 rounded-md transition-colors">
             <Scissors className="w-4 h-4" />
-          </button>
+          </Button>
           <div className="h-4 w-[1px] bg-white/10" />
           <div className="flex items-center gap-2">
             <ZoomOut className="w-4 h-4 text-white/40" />

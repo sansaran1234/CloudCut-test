@@ -1,4 +1,5 @@
 import { Pause, Play, SkipBack, SkipForward } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 type PlaybackControlsBarProps = {
   isPlaying: boolean;
@@ -25,13 +26,13 @@ export const PlaybackControlsBar = ({
   return (
     <div className={containerClassName}>
       <div className="flex items-center gap-4">
-        <button
+        <Button
           onClick={onSkipBack}
           className="p-2 text-white/60 hover:text-white hover:bg-white/5 rounded-full transition-all"
         >
           <SkipBack className="w-5 h-5" />
-        </button>
-        <button
+        </Button>
+        <Button
           onClick={onTogglePlay}
           className={
             variant === 'toolbar'
@@ -44,13 +45,13 @@ export const PlaybackControlsBar = ({
           ) : (
             <Play className="w-4 h-4 fill-current" />
           )}
-        </button>
-        <button
+        </Button>
+        <Button
           onClick={onSkipForward}
           className="p-2 text-white/60 hover:text-white hover:bg-white/5 rounded-full transition-all"
         >
           <SkipForward className="w-5 h-5" />
-        </button>
+        </Button>
       </div>
     </div>
   );

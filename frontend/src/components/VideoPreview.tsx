@@ -1,5 +1,6 @@
 import { Maximize2, Pause, Play, SkipBack, SkipForward, Volume2 } from 'lucide-react';
 import { useProjectStore } from '../state/projectStore';
+import { Button } from '@/components/ui/button';
 
 export const VideoPreview = () => {
   const isPlaying = useProjectStore((state) => state.isPlaying);
@@ -22,9 +23,9 @@ export const VideoPreview = () => {
           <div className="absolute bottom-0 inset-x-0 p-4 bg-gradient-to-t from-black/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-4">
-                <button onClick={() => setIsPlaying(!isPlaying)} className="text-white hover:text-brand-primary transition-colors">
+                <Button onClick={() => setIsPlaying(!isPlaying)} className="text-white hover:text-brand-primary transition-colors">
                   {isPlaying ? <Pause className="w-5 h-5 fill-current" /> : <Play className="w-5 h-5 fill-current" />}
-                </button>
+                </Button>
                 <div className="flex items-center gap-2">
                    <SkipBack className="w-4 h-4 text-white/60 hover:text-white cursor-pointer" />
                    <SkipForward className="w-4 h-4 text-white/60 hover:text-white cursor-pointer" />
