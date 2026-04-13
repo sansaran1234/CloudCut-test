@@ -13,6 +13,27 @@ export const VideoPreview = () => {
   const clipState = useProjectStore((state) => state.clips);
   const assets = useProjectStore((state) => state.assets);
 
+  const handlePlayPause = () => {
+    if (!playerRef.current) return;
+
+    if (isPlaying) {
+      playerRef.current.pause();
+      setIsPlaying(false);
+    } else {
+      playerRef.current.play().then(() => {
+        setIsPlaying(true);
+      }).catch(() => {});
+    }
+  };
+
+  const handlePlay = () => {
+    setIsPlaying(true);
+  };
+
+  const handlePause = () => {
+    setIsPlaying(false);
+  };
+
   const firstClip = clipState[0];
   const currentAsset = firstClip ? assets.find((a) => a.id === firstClip.asset_id) : null;
   const videoSrc = currentAsset?.file_path || '';
@@ -30,6 +51,13 @@ export const VideoPreview = () => {
     }
   };
 
+  const handleStart = () => {
+    const seekTo = firstClip ? (currentTimeMs - firstClip.track_position_ms + firstClip.in_point_ms) / 1000 : 0;
+    if (playerRef.current && seekTo >= 0) {
+      playerRef.current.seekTo(seekTo, 'seconds');
+    }
+  };
+
   const handleError = (error: unknown) => {
     console.error('[VideoPreview] error:', error);
   };
@@ -44,6 +72,9 @@ export const VideoPreview = () => {
               url={videoSrc}
               playing={isPlaying}
               progressInterval={100}
+              onStart={handleStart}
+              onPlay={handlePlay}
+              onPause={handlePause}
               onProgress={handleProgress}
               onError={handleError}
               width="100%"
@@ -63,7 +94,7 @@ export const VideoPreview = () => {
           <div className={`absolute bottom-0 inset-x-0 p-4 bg-gradient-to-t from-black/80 to-transparent transition-opacity ${videoSrc ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}`}>
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-4">
-                <Button onClick={() => setIsPlaying(!isPlaying)} className="text-white hover:text-brand-primary transition-colors">
+                <Button onClick={handlePlayPause} className="text-white hover:text-brand-primary transition-colors">
                   {isPlaying ? <Pause className="w-5 h-5 fill-current" /> : <Play className="w-5 h-5 fill-current" />}
                 </Button>
                 <div className="flex items-center gap-2">
