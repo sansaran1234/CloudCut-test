@@ -1,4 +1,4 @@
-import React, { useRef, useEffect } from 'react';
+import React, { useRef } from 'react';
 import { useProjectStore } from '../state/projectStore';
 import { Scissors, ZoomIn, ZoomOut } from 'lucide-react';
 import { PlaybackControlsBar } from './PlaybackControlsBar';
@@ -12,26 +12,7 @@ export const Timeline = () => {
   const setIsPlaying = useProjectStore((state) => state.setIsPlaying);
   const clips = useProjectStore((state) => state.clips);
   const addClipFromAsset = useProjectStore((state) => state.addClipFromAsset);
-  const tick = useProjectStore((state) => state.tick);
   const timelineRef = useRef<HTMLDivElement>(null);
-
-  // Playback Loop
-  useEffect(() => {
-    let lastTime = performance.now();
-    let frameId: number;
-
-    const loop = (now: number) => {
-      const dt = now - lastTime;
-      lastTime = now;
-      if (isPlaying) {
-        tick(dt);
-      }
-      frameId = requestAnimationFrame(loop);
-    };
-
-    frameId = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(frameId);
-  }, [isPlaying, tick]);
 
   const handleTimelineClick = (e: React.MouseEvent) => {
     if (!timelineRef.current) return;
