@@ -1,11 +1,11 @@
-import { useRef } from 'react';
-import ReactPlayer from 'react-player';
+import { useRef, useEffect, useState } from 'react';
 import { Maximize2, Pause, Play, SkipBack, SkipForward, Volume2 } from 'lucide-react';
 import { useProjectStore } from '../state/projectStore';
+import { assetService } from '../services/assets';
 import { Button } from '@/components/ui/button';
 
 export const VideoPreview = () => {
-  const playerRef = useRef<any>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
   const isPlaying = useProjectStore((state) => state.isPlaying);
   const setIsPlaying = useProjectStore((state) => state.setIsPlaying);
   const currentTimeMs = useProjectStore((state) => state.currentTimeMs);
@@ -13,53 +13,51 @@ export const VideoPreview = () => {
   const clipState = useProjectStore((state) => state.clips);
   const assets = useProjectStore((state) => state.assets);
 
-  const handlePlayPause = () => {
-    if (!playerRef.current) return;
-
-    if (isPlaying) {
-      playerRef.current.pause();
-      setIsPlaying(false);
-    } else {
-      playerRef.current.play().then(() => {
-        setIsPlaying(true);
-      }).catch(() => {});
-    }
-  };
-
-  const handlePlay = () => {
-    setIsPlaying(true);
-  };
-
-  const handlePause = () => {
-    setIsPlaying(false);
-  };
-
   const firstClip = clipState[0];
   const currentAsset = firstClip ? assets.find((a) => a.id === firstClip.asset_id) : null;
-  const videoSrc = currentAsset?.file_path || '';
+  const [videoSrc, setVideoSrc] = useState('');
 
-  const handleProgress = (state: { played: number; playedSeconds: number; loaded: number; loadedSeconds: number }) => {
-    if (firstClip && isPlaying) {
-      const newTimeMs = (firstClip.track_position_ms + state.playedSeconds * 1000);
-      const clipDuration = firstClip.out_point_ms - firstClip.in_point_ms;
-      const clipEnd = firstClip.track_position_ms + clipDuration;
-      if (newTimeMs >= clipEnd) {
-        setIsPlaying(false);
-      } else {
-        setCurrentTime(newTimeMs);
-      }
+  useEffect(() => {
+    if (!currentAsset?.id) return;
+    assetService.getStreamingUrl(currentAsset.id)
+      .then((url) => {
+        console.log('[VideoPreview] streaming URL:', url);
+        setVideoSrc(url);
+      })
+      .catch(console.error);
+  }, [currentAsset?.id]);
+
+  useEffect(() => {
+    if (!videoRef.current || !videoSrc) return;
+    if (isPlaying) {
+      videoRef.current.play().catch(() => {});
+    } else {
+      videoRef.current.pause();
+    }
+  }, [isPlaying, videoSrc]);
+
+  useEffect(() => {
+    if (!videoRef.current || !firstClip) return;
+    const seekTime = (currentTimeMs - firstClip.track_position_ms + firstClip.in_point_ms) / 1000;
+    if (seekTime >= 0) {
+      videoRef.current.currentTime = seekTime;
+    }
+  }, [currentTimeMs, firstClip]);
+
+  const handleTimeUpdate = () => {
+    if (!videoRef.current || !firstClip || !isPlaying) return;
+    const newTimeMs = firstClip.track_position_ms + videoRef.current.currentTime * 1000;
+    const clipDuration = firstClip.out_point_ms - firstClip.in_point_ms;
+    const clipEnd = firstClip.track_position_ms + clipDuration;
+    if (newTimeMs >= clipEnd) {
+      setIsPlaying(false);
+    } else {
+      setCurrentTime(newTimeMs);
     }
   };
 
-  const handleStart = () => {
-    const seekTo = firstClip ? (currentTimeMs - firstClip.track_position_ms + firstClip.in_point_ms) / 1000 : 0;
-    if (playerRef.current && seekTo >= 0) {
-      playerRef.current.seekTo(seekTo, 'seconds');
-    }
-  };
-
-  const handleError = (error: unknown) => {
-    console.error('[VideoPreview] error:', error);
+  const handlePlayPause = () => {
+    setIsPlaying(!isPlaying);
   };
 
   return (
@@ -67,19 +65,12 @@ export const VideoPreview = () => {
       <div className="flex-1 min-h-0 p-4">
         <div className="w-full h-full min-h-0 bg-white/[0.03] backdrop-blur-xl border border-white/5 rounded-2xl shadow-3xl overflow-hidden relative group">
           {videoSrc ? (
-            <ReactPlayer
-              ref={(player) => { playerRef.current = player; }}
-              url={videoSrc}
-              playing={isPlaying}
-              progressInterval={100}
-              onStart={handleStart}
-              onPlay={handlePlay}
-              onPause={handlePause}
-              onProgress={handleProgress}
-              onError={handleError}
-              width="100%"
-              height="100%"
-              style={{ position: 'absolute', top: 0, left: 0 }}
+            <video
+              ref={videoRef}
+              src={videoSrc}
+              className="absolute inset-0 w-full h-full object-contain"
+              onTimeUpdate={handleTimeUpdate}
+              playsInline
             />
           ) : (
             <div className="absolute inset-0 bg-black/40 flex items-center justify-center">

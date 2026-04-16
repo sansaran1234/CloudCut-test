@@ -1,4 +1,4 @@
-const API_URL = 'http://localhost:8080';
+const API_URL = 'http://localhost:8081';
 
 export interface Asset {
   id: string;
@@ -33,5 +33,9 @@ export const assetService = {
     const response = await fetch(`${API_URL}/assets/${assetId}`);
     if (!response.ok) throw new Error('Failed to fetch asset');
     return response.json();
+  },
+
+  async getStreamingUrl(assetId: string): Promise<string> {
+    return `${API_URL}/assets/${assetId}/stream`;
   }
 };

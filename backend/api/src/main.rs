@@ -2,7 +2,7 @@ use axum::{
     routing::{get, post, put},
     Json, Router,
     extract::{State, Path},
-    http::StatusCode,
+    http::{StatusCode, header},
     response::{IntoResponse, Response},
 };
 use axum::extract::Multipart;
@@ -88,16 +88,55 @@ async fn main() {
         .route("/projects/:id/full", get(get_full_project))
         .route("/projects/:id/clips", put(sync_clips))
         .route("/projects/:id/assets/upload", post(upload_asset))
+        .route("/assets/:id/stream", get(get_asset_stream))
         .route("/export", post(export_video))
         .layer(CorsLayer::permissive())
         .layer(RequestBodyLimitLayer::new(100 * 1024 * 1024))
         .with_state(state);
 
-    let addr = SocketAddr::from(([0, 0, 0, 0], 8080));
+    let addr = SocketAddr::from(([0, 0, 0, 0], 8081));
     tracing::info!("Listening on {}", addr);
 
     let listener = tokio::net::TcpListener::bind(addr).await.unwrap();
     axum::serve(listener, app).await.unwrap();
+}
+
+async fn get_asset_stream(
+    State(state): State<Arc<AppState>>,
+    Path(asset_id): Path<Uuid>,
+) -> Result<impl IntoResponse, AppError> {
+    let file_path: String = sqlx::query_scalar("SELECT file_path FROM assets WHERE id = $1")
+        .bind(asset_id)
+        .fetch_optional(&state.db)
+        .await?
+        .ok_or_else(|| AppError(StatusCode::NOT_FOUND, "Asset not found".to_string()))?;
+
+    // Fix path: relative to api folder
+    let base = std::env::current_dir().unwrap().join("..").join("storage");
+    let filename = std::path::Path::new(&file_path)
+        .file_name()
+        .ok_or_else(|| AppError(StatusCode::NOT_FOUND, "Invalid file path".to_string()))?;
+    let path = base.join(filename);
+
+    if !path.exists() {
+        return Err(AppError(StatusCode::NOT_FOUND, "File not found".to_string()));
+    }
+
+    let contents = tokio::fs::read(&path).await?;
+    let content_type = if file_path.ends_with(".mp4") {
+        "video/mp4"
+    } else if file_path.ends_with(".webm") {
+        "video/webm"
+    } else if file_path.ends_with(".mov") {
+        "video/quicktime"
+    } else {
+        "application/octet-stream"
+    };
+
+    Ok((
+        [(header::CONTENT_TYPE, content_type)],
+        contents,
+    ))
 }
 
 async fn signup(
