@@ -28,21 +28,12 @@ export const VideoPreview = () => {
   }, [currentAsset?.id]);
 
   useEffect(() => {
-    if (!videoRef.current || !videoSrc) return;
-    if (isPlaying) {
-      videoRef.current.play().catch(() => {});
-    } else {
-      videoRef.current.pause();
-    }
-  }, [isPlaying, videoSrc]);
-
-  useEffect(() => {
-    if (!videoRef.current || !firstClip) return;
+    if (!videoRef.current || !firstClip || !videoSrc) return;
     const seekTime = (currentTimeMs - firstClip.track_position_ms + firstClip.in_point_ms) / 1000;
-    if (seekTime >= 0) {
+    if (seekTime >= 0 && seekTime !== videoRef.current.currentTime) {
       videoRef.current.currentTime = seekTime;
     }
-  }, [currentTimeMs, firstClip]);
+  }, [currentTimeMs, firstClip, videoSrc]);
 
   const handleTimeUpdate = () => {
     if (!videoRef.current || !firstClip || !isPlaying) return;
@@ -57,6 +48,14 @@ export const VideoPreview = () => {
   };
 
   const handlePlayPause = () => {
+    console.log('[VideoPreview] play clicked, isPlaying:', isPlaying, 'videoRef:', videoRef.current);
+    if (videoRef.current) {
+      if (isPlaying) {
+        videoRef.current.pause();
+      } else {
+        videoRef.current.play().catch((e) => console.log('[VideoPreview] play error:', e));
+      }
+    }
     setIsPlaying(!isPlaying);
   };
 
@@ -70,7 +69,10 @@ export const VideoPreview = () => {
               src={videoSrc}
               className="absolute inset-0 w-full h-full object-contain"
               onTimeUpdate={handleTimeUpdate}
+              onPlay={() => setIsPlaying(true)}
+              onPause={() => setIsPlaying(false)}
               playsInline
+              controls
             />
           ) : (
             <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
@@ -82,7 +84,7 @@ export const VideoPreview = () => {
           )}
 
           {/* Player controls Overlay */}
-          <div className={`absolute bottom-0 inset-x-0 p-4 bg-gradient-to-t from-black/80 to-transparent transition-opacity ${videoSrc ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}`}>
+          {/* <div className={`absolute bottom-0 inset-x-0 p-4 bg-gradient-to-t from-black/80 to-transparent transition-opacity ${videoSrc ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}`}>
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-4">
                 <Button onClick={handlePlayPause} className="text-white hover:text-brand-primary transition-colors">
@@ -109,7 +111,7 @@ export const VideoPreview = () => {
                 <Maximize2 className="w-4 h-4 text-white/60 hover:text-white cursor-pointer" />
               </div>
             </div>
-          </div>
+          </div> */}
         </div>
       </div>
     </main>
