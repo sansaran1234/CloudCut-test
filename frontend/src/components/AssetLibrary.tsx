@@ -12,6 +12,15 @@ export const AssetLibrary = () => {
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
+  const [previewUrls, setPreviewUrls] = useState<Record<string, string>>({});
+
+  const getPreviewUrl = (assetId: string) => {
+    if (!previewUrls[assetId]) {
+      const url = `http://localhost:8081/assets/${assetId}/stream`;
+      setPreviewUrls(prev => ({ ...prev, [assetId]: url }));
+    }
+    return previewUrls[assetId];
+  };
 
   const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -109,7 +118,25 @@ export const AssetLibrary = () => {
           >
             <div className="flex items-center gap-3">
               <div className="w-16 h-10 bg-white/5 rounded-md flex items-center justify-center overflow-hidden border border-white/5">
-                <FileVideo className="w-5 h-5 text-white/20 group-hover:text-brand-primary transition-colors" />
+                {getPreviewUrl(asset.id) ? (
+                  <video
+                    src={getPreviewUrl(asset.id)}
+                    className="w-full h-full object-cover"
+                    muted
+                    onMouseEnter={e => {
+                      const video = e.target as HTMLVideoElement;
+                      video.currentTime = 0;
+                      video.play().catch(() => {});
+                    }}
+                    onMouseLeave={e => {
+                      const video = e.target as HTMLVideoElement;
+                      video.pause();
+                      video.currentTime = 0;
+                    }}
+                  />
+                ) : (
+                  <FileVideo className="w-5 h-5 text-white/20 group-hover:text-brand-primary transition-colors" />
+                )}
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-xs font-medium text-white/80 truncate">{asset.name}</p>
